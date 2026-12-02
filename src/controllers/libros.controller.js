@@ -40,23 +40,34 @@ export const obtenerLibroPorId = async(req, res) => {
 
 }
 
-/*crear un libro 
-export const crearLibro = (req, res) => {
+/*crear un libro */
+export const crearLibro = async(req, res) => {
     try{
-        const { titulo, autor, copias_dispositivos } = req.body;
+        const { titulo, autor, copias_dispositivo } = req.body;
 
-        if(!titulo || autor ){
+        if(!titulo || !autor ) {
             return res.status(400).json({
                 mensaje: 'el titulo o autor son obligatorios',
-                error: error.mensaje
+                
             });
         }
 
-        if(copias_dispositivos < 0){
-            return res.status()
+        if(copias_dispositivo < 0 ){
+            return res.status(400).json({
+                mensaje: 'las copias disponibles no pueden ser negativas'
+            });
         }
+         
+        const result = await pool.query('insert into libros (titulo, autor, copias_dispositivo) values ($1, $2, $3) RETURNING *',
+            [titulo, autor, copias_dispositivo ?? 1] );
+
+        res.status(201).json(result.rows[0]);
 
     }catch(error){
+        res.status(500).json({
+            mensaje: 'error al crear libro',
+            error: error.mensaje
+        })
 
     }
-} */
+} 
