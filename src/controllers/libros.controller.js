@@ -71,3 +71,64 @@ export const crearLibro = async(req, res) => {
 
     }
 } 
+
+
+/* actualizar libro*/
+export const actualizarLibro = async(req, res) => {
+    try {
+      const { id } = req.params;  
+      const { titulo, autor, copias_dispositivo } = req.body;
+
+       if(!titulo || !autor) {
+            return res.status(400).json({
+                mensaje: 'el titulo o autor son obligatorios.'
+                
+            });
+        }
+        
+        const result = await pool.query('update libros set titulo = $1, autor = $2, copias_dispositivo = $3 where id = $4 RETURNING *',
+            [titulo, autor, copias_dispositivo, id]);
+
+        if(result.rows.length === 0) {
+            return res.status(404).json({
+                mensaje: 'libro no encontrado: parte de actualizacion'
+            });        
+        }
+        
+        res.json(result.rows[0]);
+
+    } catch (error) {
+         res.status(503).json({
+            mensaje: 'error al actulizar libro',
+            error: error.mensaje
+        })
+    }
+}
+
+/* eliminar libro(eliminacion fisica)---buscar eliminacion logica*/
+
+export const eliminarLibro = async(req, res) =>{
+    try {
+        const { id } = req.params;
+        const result = await pool.query('delete from libros where id = $1 RETURNING *', [id]);
+        
+        if(result.rows.length === 0) {
+            return res.status(404).json({
+                mensaje: 'libro no encontrado: parte de eliminacion'
+            });        
+        }
+
+        res.json({
+            mensaje: 'libro eliminado correctamente.',
+            libro: result.rows[0]
+        });
+
+    } catch (error) {
+           res.status(503).json({
+            mensaje: 'error al eliminar libro',
+            error: error.mensaje
+        })
+    }
+}
+
+

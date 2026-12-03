@@ -3,7 +3,9 @@ import Router from 'express';
 import {
     obtenerLibros,
     obtenerLibroPorId,
-    crearLibro
+    crearLibro,
+    actualizarLibro,
+    eliminarLibro
 } from '../controllers/libros.controller.js';
 
 const router = Router();
@@ -11,5 +13,7 @@ const router = Router();
 router.get('/', obtenerLibros);
 router.get('/:id', obtenerLibroPorId);
 router.post('/', crearLibro);
+router.put('/:id', actualizarLibro);   /*para actulizar libros*/
+router.delete('/:id', eliminarLibro);
 
 export default router; 
